@@ -1,0 +1,24 @@
+digraph D {
+ graph [fontname="DejaVu Sans", rankdir=TB, nodesep=0.45, ranksep=0.75, dpi=200, pad=0.2];
+ node [fontname="DejaVu Sans", fontsize=13];
+ edge [fontname="DejaVu Sans", fontsize=10.5, color="#444444", arrowsize=0.7];
+ // external entities
+ node [shape=box, style="filled", fillcolor="#e8eef7", color="#3a5a8c", penwidth=1.4];
+ C [label="Клієнт"]; K [label="Кухар"]; A [label="Адміністратор"]; B [label="Табло\nв залі"];
+ // processes
+ node [shape=box, style="rounded,filled", fillcolor="#fff0e6", color="#e0480f", margin="0.15,0.08"];
+ P1 [label="1. Оформлення\nзамовлення"]; P2 [label="2. Відстеження\nзамовлення"]; P3 [label="3. Обробка\nзамовлень кухнею"];
+ P4 [label="4. Формування\nтабло видачі"]; P5 [label="5. Керування меню\nі налаштуваннями"]; P6 [label="6. Аналіз продажів\nі звіти"]; P7 [label="7. Автентифікація\nперсоналу"];
+ // stores
+ node [shape=record, style="filled", fillcolor="#f4f4f4", color="#555555"];
+ D1 [label="D1|Меню (categories,\nmenu_items)"]; D2 [label="D2|Замовлення (orders,\norder_items)"]; D3 [label="D3|Персонал (staff)"]; D4 [label="D4|Налаштування\n(settings)"];
+ C->P1 [label="ім'я, телефон, кошик"]; P1->C [label="номер, сума, прогноз T,\nпосилання"];
+ D1->P1 [label="ціни, нормативи,\nстоп-лист"]; D4->P1 [label="N, δ"]; D2->P1 [label="активна черга"]; P1->D2 [label="нове замовлення"];
+ C->P2 [label="токен"]; D2->P2 [label="статус, T"]; P2->C [label="статус замовлення"];
+ K->P3 [label="зміна статусу"]; D2->P3 [label="активні\nзамовлення"]; P3->D2 [label="статус,\nчас переходу"]; P3->K [label="черга кухні"];
+ D2->P4 [label="номери"]; P4->B [label="«Готуються»,\n«Готові»"];
+ A->P5 [label="позиції, ціни,\nкількість кухарів"]; P5->D1 [label="меню"]; P5->D4 [label="параметри"];
+ A->P6 [label="період"]; D2->P6 [label="продажі"]; P6->A [label="статистика, ABC,\nзвіт, CSV"];
+ K->P7 [label="email, пароль"]; A->P7 [label="email, пароль"]; D3->P7 [label="хеш пароля, роль"];
+ {rank=same; C; B} {rank=same; P1; P2; P4} {rank=same; D1; D2; D4} {rank=same; P3; P5; P6; P7} {rank=same; K; A; D3}
+}

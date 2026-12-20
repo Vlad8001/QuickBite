@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
+  <title>QuickBite — панель персоналу</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="staff">
+  <aside class="side">
+    <div class="logo"><span class="logo-mark">🍔</span><span>QuickBite<small>панель персоналу</small></span></div>
+    <button class="nav" data-view="kitchen">👨‍🍳 Кухня <span class="count" id="cntActive"></span></button>
+    <button class="nav admin-only" data-view="history">🧾 Замовлення</button>
+    <button class="nav admin-only" data-view="menu">📋 Меню</button>
+    <button class="nav admin-only" data-view="stats">📊 Статистика</button>
+    <button class="nav admin-only" data-view="settings">⚙️ Налаштування</button>
+    <div class="me"><b id="meName"></b><small id="meRole"></small>
+      <button class="btn btn-sm" id="logout">Вийти</button></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<!-- Вікно позиції меню -->
+<div class="modal-bg hidden" id="itemModal">
+  <form class="modal" id="itemForm">
+    <h2 id="itemTitle">Нова позиція</h2>
+    <div class="row2">
+      <div><label for="iName">Назва *</label><input class="input" id="iName" required maxlength="100"></div>
+      <div><label for="iIcon">Значок (емодзі)</label><input class="input" id="iIcon" maxlength="4"></div>
+    </div>
+    <label for="iDesc">Опис</label><input class="input" id="iDesc" maxlength="255">
+    <div class="row2">
+      <div><label for="iCat">Категорія</label><select class="input" id="iCat"></select></div>
+      <div><label for="iPrice">Ціна, ₴ *</label><input class="input" id="iPrice" type="number" min="1" step="0.01" required></div>
+    </div>
+    <div class="row2">
+      <div><label for="iPrep">Норматив приготування, хв *</label><input class="input" id="iPrep" type="number" min="1" max="120" required></div>
+      <div><label for="iAvail">Наявність</label><select class="input" id="iAvail"><option value="1">В наявності</option><option value="0">Стоп-лист</option></select></div>
+    </div>
+    <div class="error-box hidden" id="itemErr"></div>
+    <div class="acts"><button type="button" class="btn btn-ghost" data-close>Скасувати</button><button class="btn btn-brand" type="submit">Зберегти</button></div>
+  </form>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
+  <title>QuickBite — моє замовлення</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header"><div class="header-in">
+  <a class="logo" href="index.html"><span class="logo-mark">🍔</span><span>QuickBite<small>швидко · смачно · гаряче</small></span></a>
+  <span class="spacer"></span><a class="btn btn-ghost btn-sm" href="index.html">← До меню</a>
+</div></header>
+
+<main class="track" id="box"><div class="empty">Завантаження…</div></main>
+
+<script src="js/api.js"></script>
+<script>
+  const token = new URLSearchParams(location.search).get('t') || '';
+  const ORDER = ['new', 'cooking', 'ready', 'completed'];
+  const STEP_LABEL = ['Прийнято', 'Готується', 'Готове', 'Видано'];
+  let timer;
+
+  async function load() {
+    try {
+      const o = await api('orders.php?token=' + encodeURIComponent(token));
+      render(o);
+      // поки замовлення не видане — оновлюємо статус кожні 10 секунд
+      if (['new', 'cooking', 'ready'].includes(o.status)) timer = setTimeout(load, 10000);
+    } catch (err) {
+      $('box').innerHTML = `<div class="empty">😕<br>${esc(err.message)}<br><br><a class="btn btn-brand" href="index.html">До меню</a></div>`;
+    }
+  }
+
+  function render(o) {
+    const idx = ORDER.indexOf(o.status);
+    const eta = new Date(o.eta.replace(' ', 'T'));
+    const left = Math.max(0, Math.ceil((eta - new Date()) / 60000));
+    let info;
+    if (o.status === 'cancelled') info = '<div class="eta"><span>Замовлення скасовано. Зверніться до касира.</span></div>';
+    else if (o.status === 'ready') info = '<div class="eta" style="background:#e3f6ea"><span>✅ Ваше замовлення <b>готове!</b><br>Підійдіть до зони видачі з номером.</span></div>';
+    else if (o.status === 'completed') info = '<div class="eta"><span>Смачного! 🧡</span></div>';
+    else info = `<div class="eta"><span>Орієнтовно готове о<br><b>${eta.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}</b></span>
+                   <span style="text-align:right">≈ ${left} хв<br><small>перед вами в черзі: ${o.ahead}</small></span></div>`;
+
+    $('box').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div class="prep">Номер замовлення</div><div class="num">${o.number}</div></div>
+        <div style="text-align:right"><div class="prep">${esc(o.customer_name)} · ${TYPE[o.order_type]}</div>
+          <div class="price">${money(o.total)}</div></div>
+      </div>
+      <div class="steps">${STEP_LABEL.map((l, i) => `<div class="step ${i <= idx ? 'done' : ''}"><div class="dot"></div>${l}</div>`).join('')}</div>
+      ${info}
+      <h3 style="margin:20px 0 6px">Склад</h3>
+      ${o.items.map(i => `<div class="cart-line"><span class="ic">${esc(i.icon)}</span>
+        <span class="nm">${esc(i.name)}<small>${money(i.unit_price)} × ${i.quantity}</small></span>
+        <b>${money(i.unit_price * i.quantity)}</b></div>`).join('')}
+      <p class="prep" style="margin-top:16px">Сторінка оновлюється автоматично. Збережіть посилання, щоб повернутися до неї.</p>`;
+  }
+  load();
+</script>
+</body>
+</html>

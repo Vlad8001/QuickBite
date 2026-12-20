@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
+  <title>QuickBite — вхід для персоналу</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="login">
+  <form id="form">
+    <div class="logo"><span class="logo-mark">🍔</span><span>QuickBite<small>панель персоналу</small></span></div>
+    <h1>Вхід для персоналу</h1>
+    <p class="prep">Адміністратор і кухарі закладу</p>
+    <label for="email">Email</label>
+    <input class="input" id="email" type="email" required autocomplete="username">
+    <label for="pass">Пароль</label>
+    <input class="input" id="pass" type="password" required autocomplete="current-password">
+    <div class="error-box hidden" id="err"></div>
+    <button class="btn btn-brand" style="width:100%;margin-top:18px" type="submit">Увійти</button>
+    <p class="prep" style="text-align:center;margin-top:14px"><a href="../index.html">← Меню для клієнтів</a></p>
+  </form>
+</div>
+<script src="../js/api.js"></script>
+<script>
+  api('auth.php?action=me').then(() => location.href = 'admin.html').catch(() => {});
+  $('form').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      await api('auth.php?action=login', { method: 'POST', body: { email: $('email').value, password: $('pass').value } });
+      location.href = 'admin.html';
+    } catch (err) { $('err').textContent = err.message; $('err').classList.remove('hidden'); }
+  };
+</script>
+</body>
+</html>

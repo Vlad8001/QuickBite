@@ -1,0 +1,37 @@
+digraph G {
+ graph [fontname="DejaVu Sans", nodesep=0.35, ranksep=0.32, dpi=200, pad=0.2];
+ node [fontname="DejaVu Sans", fontsize=13, shape=box, style="rounded,filled", fillcolor="#fff0e6", color="#e0480f", penwidth=1.3, margin="0.15,0.06"];
+ edge [fontname="DejaVu Sans", fontsize=11, color="#444444", arrowsize=0.8];
+ start [label="Початок", shape=ellipse];
+ open [label="Відкриття системи у браузері"];
+ who [label="Хто працює\nіз системою?", shape=diamond, style="filled", fillcolor="#fff8d6", color="#b08000"];
+ menu [label="Перегляд меню за категоріями\n(GET /api/menu.php)"];
+ cart [label="Додавання страв у кошик\n(localStorage)"];
+ send [label="Оформлення замовлення\n(POST /api/orders.php)"];
+ valid [label="Дані коректні, позиції\nдоступні?", shape=diamond, style="filled", fillcolor="#fff8d6", color="#b08000"];
+ err [label="Повідомлення про помилку\n(400 / 404 / 409)"];
+ calc [label="Розрахунок суми і прогнозу T\nза формулами (2.1)–(2.3);\nзапис у БД у транзакції"];
+ num [label="Видача номера замовлення\nі посилання для відстеження"];
+ track [label="Відстеження статусу\n(оновлення кожні 10 с)"];
+ ready [label="Статус «Готове»?", shape=diamond, style="filled", fillcolor="#fff8d6", color="#b08000"];
+ take [label="Отримання замовлення\nза номером на табло"];
+ login [label="Вхід персоналу\n(email і пароль)"];
+ ok [label="Дані вірні?", shape=diamond, style="filled", fillcolor="#fff8d6", color="#b08000"];
+ role [label="Роль\nпрацівника?", shape=diamond, style="filled", fillcolor="#fff8d6", color="#b08000"];
+ kitchen [label="Черга кухні: зміна статусу\nНове → Готується → Готове → Видано"];
+ admin [label="Керування меню і стоп-листом,\nстатистика, ABC-аналіз,\nзвіт і експорт CSV, налаштування"];
+ more [label="Продовжити\nроботу?", shape=diamond, style="filled", fillcolor="#fff8d6", color="#b08000"];
+ out [label="Вихід із системи"];
+ end [label="Кінець", shape=ellipse];
+ start->open->who;
+ who->menu [label="клієнт"];
+ who->login [label="персонал"];
+ menu->cart->send->valid;
+ valid->err [label="ні"]; err->cart;
+ valid->calc [label="так"]; calc->num->track->ready;
+ ready->track [label="ні"]; ready->take [label="так"]; take->end;
+ login->ok; ok->login [label="ні"]; ok->role [label="так"];
+ role->kitchen [label="кухар"]; role->admin [label="адміністратор"];
+ kitchen->more; admin->more;
+ more->role [label="так"]; more->out [label="ні"]; out->end;
+}

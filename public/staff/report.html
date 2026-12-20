@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>QuickBite — звіт про продажі</title>
+  <style>
+    body { font-family: "Times New Roman", serif; font-size: 14px; color: #000; max-width: 900px; margin: 30px auto; padding: 0 20px; }
+    h1 { font-size: 20px; text-align: center; margin-bottom: 4px; }
+    h2 { font-size: 16px; margin: 18px 0 6px; }
+    .meta { text-align: center; color: #444; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font-size: 13px; }
+    th, td { border: 1px solid #555; padding: 4px 7px; text-align: left; }
+    th { background: #eee; }
+    td.n { text-align: right; }
+    .no-print { text-align: center; margin-bottom: 14px; }
+    @media print { .no-print { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print"><button onclick="print()">🖨 Друкувати / зберегти в PDF</button></div>
+  <h1>Звіт про продажі закладу QuickBite</h1>
+  <div class="meta" id="meta"></div>
+  <h2>1. Зведені показники</h2><table id="sum"></table>
+  <h2>2. Виручка по днях</h2><table id="days"></table>
+  <h2>3. ABC-аналіз позицій меню</h2><table id="abc"></table>
+<script src="../js/api.js"></script>
+<script>
+  (async () => {
+    let me;
+    try { me = await api('auth.php?action=me'); } catch { location.href = 'login.html'; return; }
+    const days = +(new URLSearchParams(location.search).get('days') || 14);
+    const s = await api('stats.php?days=' + days);
+    const m = s.summary, pct = v => v === null ? '—' : Math.round(v * 100) + '%';
+    $('meta').textContent = `Період: останні ${days} дн. · Сформував: ${me.name} · ${new Date().toLocaleString('uk-UA')}`;
+    $('sum').innerHTML = [
+      ['Кількість замовлень (без скасованих)', m.orders], ['Скасовано', m.cancelled],
+      ['Виручка', money(m.revenue)], ['Середній чек', money(m.avg_check)],
+      ['Середній фактичний час готовності, хв', m.avg_actual_minutes ?? '—'],
+      ['Середня абсолютна похибка прогнозу (MAE), хв', m.mae_minutes ?? '—'],
+      ['Частка замовлень, готових вчасно', pct(m.on_time_rate)],
+      ['У закладі / з собою', `${s.types.dine_in} / ${s.types.takeaway}`],
+    ].map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('');
+    $('days').innerHTML = '<tr><th>Дата</th><th>Замовлень</th><th>Виручка</th></tr>' +
+      s.daily.map(d => `<tr><td>${d.date}</td><td class="n">${d.orders}</td><td class="n">${money(d.revenue)}</td></tr>`).join('');
+    $('abc').innerHTML = '<tr><th>№</th><th>Позиція</th><th>Продано, шт.</th><th>Виручка</th><th>Частка</th><th>Накопичена частка</th><th>Клас</th></tr>' +
+      s.items.map((i, k) => `<tr><td>${k + 1}</td><td>${esc(i.name)}</td><td class="n">${i.qty}</td><td class="n">${money(i.revenue)}</td>
+        <td class="n">${(i.share * 100).toFixed(1)}%</td><td class="n">${(i.cum * 100).toFixed(1)}%</td><td>${i.class}</td></tr>`).join('');
+  })();
+</script>
+</body>
+</html>

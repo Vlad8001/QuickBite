@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
+  <title>QuickBite — меню та замовлення</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header">
+  <div class="header-in">
+    <a class="logo" href="index.html"><span class="logo-mark">🍔</span><span>QuickBite<small>швидко · смачно · гаряче</small></span></a>
+    <span class="spacer"></span>
+    <a class="btn btn-ghost btn-sm" href="board.html" target="_blank">📺 Табло видачі</a>
+    <button class="btn btn-brand cart-btn" id="cartBtn">🛒 Кошик <span id="cartSum"></span><span class="badge hidden" id="cartCount"></span></button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="hero">
+    <div>
+      <h1>Замовляйте онлайн — забирайте без черги</h1>
+      <p>Оберіть страви, оформіть замовлення і стежте за його готовністю на телефоні або на табло в залі.</p>
+    </div>
+    <div class="emoji">🍟🍔🥤</div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="menu"></div>
+</main>
+
+<!-- ===== Кошик і оформлення ===== -->
+<div class="drawer-bg hidden" id="drawerBg"></div>
+<aside class="drawer hidden" id="drawer">
+  <div class="drawer-head"><h2>Ваше замовлення</h2><button class="btn btn-ghost btn-sm" id="closeCart">✕</button></div>
+  <div class="drawer-body">
+    <div id="cartLines"></div>
+    <form id="checkout" class="hidden">
+      <label>Як подати</label>
+      <div class="seg">
+        <input type="radio" name="type" id="tTake" value="takeaway" checked><label for="tTake">🥡 З собою</label>
+        <input type="radio" name="type" id="tDine" value="dine_in"><label for="tDine">🍽 У закладі</label>
+      </div>
+      <label for="cName">Ваше ім'я *</label>
+      <input class="input" id="cName" required maxlength="60" autocomplete="given-name">
+      <label for="cPhone">Телефон *</label>
+      <input class="input" id="cPhone" required placeholder="+380…" autocomplete="tel">
+      <label for="cComment">Коментар для кухні</label>
+      <input class="input" id="cComment" maxlength="255" placeholder="Без цибулі, більше соусу…">
+      <div class="error-box hidden" id="orderError"></div>
+    </form>
+  </div>
+  <div class="drawer-foot">
+    <div class="sum-row"><span>Разом</span><span id="total">0 ₴</span></div>
+    <div class="eta-hint" id="etaHint"></div>
+    <button class="btn btn-brand" style="width:100%" id="orderBtn" form="checkout" type="submit" disabled>Оформити замовлення</button>
+  </div>
+</aside>
+
+<script src="js/api.js"></script>
+<script src="js/menu.js"></script>
+</body>
+</html>
